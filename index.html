@@ -52,6 +52,13 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     onSnapshot(collection(db, "rezepte"), (snapshot) => {
+        snapshot.docChanges().forEach((change) => {
+        const name = change.doc.data().name;
+        if (change.type === "added") console.log(`Neu: ${name}`);
+        if (change.type === "modified") console.log(`Geändert: ${name}`);
+        if (change.type === "removed") console.log(`Gelöscht: ${name}`);
+        });
+
         const listeDiv = document.getElementById('rezeptListe');
         listeDiv.innerHTML = "";
 
