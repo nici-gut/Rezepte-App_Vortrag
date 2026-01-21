@@ -69,6 +69,10 @@
             item.className = "rezept-item"
             item.innerHTML = `
                 <span>${rezept.name}</span>
+                <div>
+                    <button onclick="window.editMe('${id}', '${rezept.name}')">✏️</button>
+                    <button onclick="window.deleteMe('${id}')">🗑️</button>
+                </div>
                 
             `;
             listeDiv.appendChild(item);
@@ -90,6 +94,28 @@
             await ladeListeNeu(); 
             
         } catch (e) { console.error(e); }
+    };
+
+    // --- UPDATE ---
+    window.editMe = async (id, alterName) => {
+        const neuerName = prompt("Neuer Name?", alterName);
+        if(neuerName && neuerName !== alterName) {
+            const ref = doc(db, "rezepte", id);
+            await updateDoc(ref, { name: neuerName });
+            
+            // WICHTIG: Manuell neu laden!
+            await ladeListeNeu();
+        }
+    };
+
+    // --- DELETE ---
+    window.deleteMe = async (id) => {
+        if(confirm("Wirklich löschen?")) {
+            await deleteDoc(doc(db, "rezepte", id));
+            
+            // WICHTIG: Manuell neu laden!
+            await ladeListeNeu();
+        }
     };
 
   
