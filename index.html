@@ -34,7 +34,7 @@
         getFirestore, 
         collection, 
         addDoc, 
-        getDocs, 
+        onSnapshot, 
         doc, 
         updateDoc, 
         deleteDoc 
@@ -51,17 +51,15 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const rezepteCol = collection(db, "rezepte");
-
-    async function ladeListeNeu() {
+    onSnapshot(collection(db, "rezepte"), (snapshot) => {
         const listeDiv = document.getElementById('rezeptListe');
-        listeDiv.innerHTML = "Lade..."; 
-
-        const docs = await getDocs(rezepteCol);
-        
         listeDiv.innerHTML = "";
 
-        docs.forEach((eintrag) => {
+        if (snapshot.empty) {
+            listeDiv.innerHTML = "<p>Keine Einträge gefunden.</p>";
+        }
+
+        snapshot.forEach((eintrag) => {
             const rezept = eintrag.data();
             const id = eintrag.id;
 
@@ -77,23 +75,15 @@
             `;
             listeDiv.appendChild(item);
         });
-    }
-
-    ladeListeNeu();
+    });
 
     // --- CREATE ---
     document.getElementById('saveBtn').onclick = async () => {
         const input = document.getElementById('name');
-        const wert = input.value;
-        if (!wert) return;
-
-        try {
-            await addDoc(rezepteCol, { name: wert });
-            document.getElementById('status').innerText = "Gespeichert! ✅";
+        if (input.value) {
+            await addDoc(collection(db, "rezepte"), { name: input.value });
             input.value = "";
-            await ladeListeNeu(); 
-            
-        } catch (e) { console.error(e); }
+        }
     };
 
     // --- UPDATE ---
@@ -102,9 +92,6 @@
         if(neuerName && neuerName !== alterName) {
             const ref = doc(db, "rezepte", id);
             await updateDoc(ref, { name: neuerName });
-            
-            // WICHTIG: Manuell neu laden!
-            await ladeListeNeu();
         }
     };
 
@@ -112,9 +99,6 @@
     window.deleteMe = async (id) => {
         if(confirm("Wirklich löschen?")) {
             await deleteDoc(doc(db, "rezepte", id));
-            
-            // WICHTIG: Manuell neu laden!
-            await ladeListeNeu();
         }
     };
 
