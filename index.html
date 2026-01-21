@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Mini Demo</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        .rezept-item { 
+            border-bottom: 1px solid #ccc; 
+            padding: 10px 0; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+        }
+        button { margin-left: 5px; cursor: pointer; }
+        
+    </style>
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+
+    <h2>Zutaten Liste</h2>
+    <input type="text" id="name" placeholder="Zutat Name">
+    <button id="saveBtn">Speichern</button>
+    <p id="status"></p>
+
+    <div id="rezeptListe" style="margin-top: 20px;">Lade Daten...</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-app.js";
+    import { 
+        getFirestore, 
+        collection, 
+        addDoc, 
+        getDocs, 
+        doc, 
+        updateDoc, 
+        deleteDoc 
+    } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyD4-8z02eigzk4_S4Qv3QdEXvtO8HCJTTg",
+        authDomain: "rezepte-app-3d229.firebaseapp.com",
+        projectId: "rezepte-app-3d229",
+        storageBucket: "rezepte-app-3d229.firebasestorage.app",
+        messagingSenderId: "638152620595",
+        appId: "1:638152620595:web:c06818a8eb0cf9e7a8c146"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const rezepteCol = collection(db, "rezepte");
+
+    async function ladeListeNeu() {
+        const listeDiv = document.getElementById('rezeptListe');
+        listeDiv.innerHTML = "Lade..."; 
+
+        const docs = await getDocs(rezepteCol);
+        
+        listeDiv.innerHTML = "";
+
+        docs.forEach((eintrag) => {
+            const rezept = eintrag.data();
+            const id = eintrag.id;
+
+            const item = document.createElement('div');
+            item.className = "rezept-item"
+            item.innerHTML = `
+                <span>${rezept.name}</span>
+                
+            `;
+            listeDiv.appendChild(item);
+        });
+    }
+
+    ladeListeNeu();
+
+    // --- CREATE ---
+    document.getElementById('saveBtn').onclick = async () => {
+        const input = document.getElementById('name');
+        const wert = input.value;
+        if (!wert) return;
+
+        try {
+            await addDoc(rezepteCol, { name: wert });
+            document.getElementById('status').innerText = "Gespeichert! ✅";
+            input.value = "";
+            await ladeListeNeu(); 
+            
+        } catch (e) { console.error(e); }
+    };
+
+  
+</script>
+
+</body>
+</html>
